@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Journey Planner</title>
+<style>
+body{font-family:Arial;background:#e8f4ff;padding:15px}
+.box{background:#fff;padding:18px;border-radius:15px;max-width:450px;margin:auto}
+select,button{width:100%;padding:13px;margin:8px 0;border-radius:10px;font-size:16px}
+button{background:#007bff;color:#fff;border:none;font-weight:bold}
+.card{background:#f0f8ff;border:1px solid #007bff;padding:12px;border-radius:10px;margin:8px 0}
+</style></head>
+<body><div class="box">
+<h2>⛴️ Journey Planner</h2>
+<p>From enga? To enga?</p>
+<label>From:</label><select id="from"></select>
+<label>To:</label><select id="to"></select>
+<button onclick="showBoats()">Show boats</button>
+<div id="result"></div>
+<p style="font-size:12px;color:#555">How it works: Ella trips-um paarthu, From vandhu apuram To varra trip-a mattum direct boat-a edukuren. Time order la sort panni kaamikuren.</p>
+</div>
+<script>
+const jetties=["Sarson","Bhuvanghat","Lohapur","Kamalpur","Nandigram","Rohini","Devgarh","Meerapur"];
+// Trips: route, stops in order, times, days
+const trips=[
+{route:"River Star",days:"Mon-Sun",stops:[["Sarson","08:00"],["Bhuvanghat","08:40"],["Lohapur","09:20"],["Kamalpur","10:00"]]},
+{route:"Morning Queen",days:"Mon-Sat",stops:[["Bhuvanghat","09:00"],["Lohapur","09:45"],["Nandigram","10:30"]]},
+{route:"Evening Pearl",days:"Daily",stops:[["Sarson","17:00"],["Bhuvanghat","17:40"],["Lohapur","18:20"],["Devgarh","19:00"]]},
+{route:"Sunset Express",days:"Fri-Sun",stops:[["Lohapur","18:00"],["Kamalpur","18:40"],["Meerapur","19:20"]]},
+{route:"Village Link",days:"Mon-Sun",stops:[["Rohini","07:30"],["Devgarh","08:10"],["Meerapur","08:50"],["Sarson","09:30"]]},
+];
+let f=document.getElementById('from'), t=document.getElementById('to');
+jetties.forEach(j=>{f.add(new Option(j,j)); t.add(new Option(j,j));});
+t.value="Lohapur";
+function showBoats(){
+ let from=f.value, to=t.value, res=document.getElementById('result');
+ if(from===to){res.innerHTML="<p>⚠️ From-um To-vum same place-a irukka koodadhu.</p>";return;}
+ let found=[];
+ trips.forEach(tr=>{
+  let fi=tr.stops.findIndex(s=>s[0]===from);
+  let ti=tr.stops.findIndex(s=>s[0]===to);
+  if(fi!==-1 && ti!==-1 && fi<ti){
+   found.push({route:tr.route,days:tr.days,dep:tr.stops[fi][1],arr:tr.stops[ti][1]});
+  }
+ });
+ found.sort((a,b)=>a.dep.localeCompare(b.dep));
+ if(!found.length){res.innerHTML=`<p>❌ <b>${from} to ${to}</b> ku direct boat illa. Vera route try pannunga.</p>`;return;}
+ res.innerHTML=`<h3>${found.length} direct boat(s) found:</h3>`+found.map(x=>`<div class="card"><b>${x.route}</b><br>🕐 ${x.dep} → ${x.arr}<br>📅 ${x.days}<br>${from} → ${to}</div>`).join('');
+}
+</script></body></html>
